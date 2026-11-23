@@ -2,7 +2,7 @@ name: mlb_games
 description: MLB schedule data for a season, including games and their basic metadata.
 
 source:
-  url: https://statsapi.mlb.com/api/v1/schedule?sportId=1&season={season}
+  url_template: https://statsapi.mlb.com/api/v1/schedule?sportId=1&season={season}
   method: GET
   format: json
   target_table: mlb_games
