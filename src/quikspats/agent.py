@@ -43,8 +43,12 @@ def _create_model(provider: str="openai", model_id: str="gpt-4o") -> Model:
 def _create_agent(model: Model, tools: list[DecoratedFunctionTool] = _fetch_tools()) -> Agent:
     return Agent(model=model, tools=tools, system_prompt=SYSTEM_PROMPT)
 
+USER_PROMPT = """
+give me mlb games in 2025
+"""
+
 if __name__ == "__main__":
     model = _create_model()
     agent = _create_agent(model)
-    result = agent("give me mlb games in 2025")
+    result = agent(USER_PROMPT)
     print("\n\n" + str(result.metrics))

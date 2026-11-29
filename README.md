@@ -8,7 +8,7 @@ This project uses the `uv` build system. To install python dependencies, run:
 uv sync
 ```
 
-Then to run the application, use:
+Run the agent application with the following command (modify `USER_PROMPT` in [`agent.py`](src/quikspats/agent.py#L46) to change the query):
 ```shell
 uv run python src/quikspats/agent.py
 ```
