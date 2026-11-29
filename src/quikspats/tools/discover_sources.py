@@ -25,7 +25,6 @@ def discover_data_sources() -> dict[str, dict[str, Any]]:
         if path.is_file() and path.suffix.lower() in {".yml", ".yaml"}
     ]
     if not files:
-        print("here")
         raise RuntimeError(f"No YAML files found in {DATA_SOURCES_DIR}")
 
     for fp in files:

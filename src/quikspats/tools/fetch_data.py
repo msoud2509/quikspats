@@ -51,7 +51,7 @@ def _write_to_json_file(file_name: str, data: dict[str, Any]) -> Path:
     output_path = OUTPUT_DATA_DIR / file_name
     output_path.parent.mkdir(parents=True, exist_ok=True) # create parent dirs if don't already exist
 
-    with output_path.open("w", encoding="utf-8") as f:
+    with output_path.open("w", encoding="utf-8") as f: # truncates file if it already exists
         json.dump(data, f, indent=2)
 
     return output_path
@@ -67,10 +67,10 @@ def fetch_data(source: str, params: dict[str, Any] = {}) -> Path:
     src_config = _find_source(source)
     _validate_params(src_config, params)
     
-    url_template = src_config["url_template"]
+    url_template = src_config["source"]["url_template"]
     response = _submit_request(url=url_template.format(**params))
 
-    output_file = src_config.get("target_table", f"{source}.json")
+    output_file = src_config["source"].get("target_table", f"{source}.json")
     output_path = _write_to_json_file(output_file, response)
 
     return output_path

@@ -1,25 +1,18 @@
-import json
+import duckdb
 from typing import Any
 
 from strands import tool
 
 @tool
-def profile_data(file_path: str, max_records: int = 10) -> dict[str, Any]:
+def profile_data(file_path: str) -> list[tuple[Any, ...]]:
     """
-    Profiles a JSON data file by returning the total number of records and a sample of the first few records.
-
+    Inspects the schema of a JSON file to give context of data structure.
+    
+    Args:
+        file_path: The path to the JSON file to be profiled.
+    
     Returns:
-        A dictionary containing:
-            - total_records: Total number of records in the JSON file.
-            - sample_records: A list of the first `max_records` records from the JSON file.
+        A list of tuples containing the schema information of the JSON file.
     """
-    try:
-        with open(file_path, 'r', encoding='utf-8') as f:
-            data = json.load(f)
-    except (OSError, json.JSONDecodeError) as e:
-        raise RuntimeError(f"Unable to read or parse JSON file {file_path}") from e
-
-    return {
-        "total_records": len(data),
-        "sample_records": data[:max_records]
-    }
+    data = duckdb.sql(f"DESCRIBE SELECT * FROM read_json_auto('{file_path}')").fetchall()
+    return data

@@ -1,6 +1,9 @@
+# environment files
 .venv/
 .env
 
 __pycache__/
-
 *.egg-info/
+
+# output data directory
+/data

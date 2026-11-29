@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools~=84.2.1"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build~=0.13.0"]
+build-backend = "uv_build"
 
 [project]
 name = "quikspats"
@@ -11,7 +11,8 @@ dependencies = [
     "python-dotenv~=1.2.4",
     "pyyaml~=6.0.3",
     "requests~=2.34.2",
+    "duckdb~=2.0.1",
 ]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.uv.build-backend]
+module-name = "quikspats"
