@@ -2,8 +2,9 @@
 .venv/
 .env
 
+# cache files
 __pycache__/
-*.egg-info/
 
-# output data directory
+# output directories
 /data
+/runs

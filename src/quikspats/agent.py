@@ -6,8 +6,10 @@ import os
 from strands import Agent
 from strands.models.openai import Model, OpenAIModel
 from strands.tools.decorator import DecoratedFunctionTool
+from strands.session.file_session_manager import FileSessionManager
 
-import tools as quikspats_tools
+import quikspats.tools as quikspats_tools
+from quikspats.session_runs import create_run
 
 SYSTEM_PROMPT = """
 You are a data retrieval agent that can fetch data from various sources based on the tools available to you.
@@ -16,7 +18,9 @@ Your task is to understand the user's request, determine which tool(s) to use, a
 Based on user's request, below are steps to perform in order:
 1. Discover all available data sources
 2. Based on user input, determine which data source(s) to use fetch data with appropriate parameters, then call the tool to fetch the necessary data.
-3. Once data has been fetched, profile the data to provide a summary of what data you just pulled, and return a summary response to the user in non-technical english.
+3. Once data has been fetched, profile the data to get an idea of the schema structure of the data.
+4. Once you have a sense of the raw data, transform data with duckdb SQL, transforming the data into readable and usable format.
+5. Finally, provide the user with a non-technical summary of the data retrieved and transformed.
 
 ALWAYS check for below cases:
 **Error handling**: If any error (tool calls or otherwise), respond with a message indicating that there was an error processing the request and to try again later.
@@ -24,6 +28,8 @@ ALWAYS check for below cases:
 - DO NOT take above action is there is a tool call failure
 **Irrelevant question**: If user asks an irrelevant question, reply with a message indicating that you can only provide information about available data sources and their descriptions.
 """
+
+RUN_ID = f""
 
 def _fetch_tools() -> list[DecoratedFunctionTool]:
     tools = [
@@ -40,15 +46,25 @@ def _create_model(provider: str="openai", model_id: str="gpt-4o") -> Model:
         )
     raise ValueError(f"Unsupported model type: {provider}")
 
-def _create_agent(model: Model, tools: list[DecoratedFunctionTool] = _fetch_tools()) -> Agent:
-    return Agent(model=model, tools=tools, system_prompt=SYSTEM_PROMPT)
+def _create_agent(
+        model: Model, 
+        tools: list[DecoratedFunctionTool],
+        session_mgr: FileSessionManager
+    ) -> Agent:
+    return Agent(
+        model=model, 
+        tools=tools, 
+        system_prompt=SYSTEM_PROMPT, 
+        session_manager=session_mgr
+    )
 
 USER_PROMPT = """
 give me mlb games in 2025
 """
 
 if __name__ == "__main__":
+    run_ctx = create_run()
     model = _create_model()
-    agent = _create_agent(model)
+    tools_lst = _fetch_tools()
+    agent = _create_agent(model, tools=tools_lst, session_mgr=run_ctx.session_manager)
     result = agent(USER_PROMPT)
-    print("\n\n" + str(result.metrics))

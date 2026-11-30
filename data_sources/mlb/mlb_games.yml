@@ -5,7 +5,6 @@ source:
   url_template: https://statsapi.mlb.com/api/v1/schedule?sportId=1&season={season}
   method: GET
   format: json
-  target_table: mlb_games
 
 parameters:
   required:
@@ -13,3 +12,8 @@ parameters:
       type: integer
       description: 4-digit MLB season year
       example: 2023
+
+output:
+  file_name_template: mlb_games_{season}
+  raw_output_type: json
+  transformed_output_type: csv
