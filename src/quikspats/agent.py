@@ -29,8 +29,6 @@ ALWAYS check for below cases:
 **Irrelevant question**: If user asks an irrelevant question, reply with a message indicating that you can only provide information about available data sources and their descriptions.
 """
 
-RUN_ID = f""
-
 def _fetch_tools() -> list[DecoratedFunctionTool]:
     tools = [
         obj for obj in vars(quikspats_tools).values()
