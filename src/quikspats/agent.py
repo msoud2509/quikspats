@@ -19,7 +19,9 @@ Based on user's request, below are steps to perform in order:
 1. Discover all available data sources
 2. Based on user input, determine which data source(s) to use fetch data with appropriate parameters, then call the tool to fetch the necessary data.
 3. Once data has been fetched, profile the data to get an idea of the schema structure of the data.
-4. Once you have a sense of the raw data, transform data with duckdb SQL, transforming the data into readable and usable format.
+4. Once you have a sense of the raw data, transform data with duckdb SQL, transforming the data into readable and usable format. Pass the same parameters that you used to fetch the data.
+    - Query ONLY the view `raw`, and use ONLY column
+   names and nesting shown in the profile_data output. Never invent new tables or fields.
 5. Finally, provide the user with a non-technical summary of the data retrieved and transformed.
 
 ALWAYS check for below cases:

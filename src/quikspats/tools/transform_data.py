@@ -1,3 +1,4 @@
+from typing import Any
 import duckdb
 
 from strands import tool
@@ -5,34 +6,42 @@ from strands import tool
 from quikspats.config import find_data_source_config, OUTPUT_DATA_DIR
 
 @tool
-def transform_data(source: str, sql_query: str):
+def transform_data(source: str, sql_query: str, params: dict[str, Any] = {}) -> dict[str, Any]:
     """
     Transforms data in a JSON file using a provided SQL query.
+
+    Example:
+        SELECT g.gamePk, g.teams.home.team.name AS home_team
+        FROM (SELECT UNNEST(dates) AS d FROM raw),
+             UNNEST(d.games) AS t(g)
     
     Args:
         source: The name of the data source to transform.
         sql_query: The SQL query to apply to the data.
+        params: A dictionary of parameters to use in the file name template.
+    
     Returns:
-        On success: status, output_path, row_count, columns, preview
-        On failure: status="error" and an error message
+        A dictionary with the output path and number of rows written to the transformed CSV file.
     """
     src_config = find_data_source_config(source)
-    file_name = src_config["output"].get("file_name_template", source)
+    raw_file_name = src_config["output"].get("file_name_template", source).format(**params)
+    raw_file_format = src_config["output"]["raw_output_type"].lower()
+
+    raw_file_path = OUTPUT_DATA_DIR / "raw" / f"{raw_file_name}.{raw_file_format}"
+
     output_format = src_config["output"]["transformed_output_type"].lower()
     if output_format != "csv":
         raise ValueError(f"Unsupported output format (only CSV currently supported): {output_format}")
     
-    output_path = OUTPUT_DATA_DIR / "transformed" / file_name
+    output_path = OUTPUT_DATA_DIR / "transformed" / f"{raw_file_name}.{output_format}"
     output_path.parent.mkdir(parents=True, exist_ok=True)  # create parent dirs if don't already exist
 
-    try:
-        conn = duckdb.connect()
-        conn.execute(f"""
-            COPY (
-                {sql_query}
-            ) TO '{output_path}' (FORMAT CSV, HEADER TRUE)
-        """)
-    except Exception as e:
-        return {"status": "error", "message": f"Failed to connect to DuckDB: {e}"}
-    finally:
-        conn.close()
+    with duckdb.connect() as conn:
+        conn.execute(f"CREATE VIEW raw AS SELECT * FROM read_json_auto('{raw_file_path}')")
+        conn.execute(f"COPY ({sql_query}) TO '{output_path}' (FORMAT CSV, HEADER TRUE)")
+        row_count = conn.execute("SELECT COUNT(*) FROM raw").fetchone()[0]
+
+    return {
+        "output_path": str(output_path),
+        "rows_written": row_count
+    }

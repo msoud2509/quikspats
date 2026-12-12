@@ -30,6 +30,10 @@ def find_data_source_config(source: str) -> dict[str, Any]:
 
 OUTPUT_DATA_DIR = PROJECT_DIR / "data"
 
+def get_raw_file_path(src_config: dict, params: dict[str, Any]) -> Path:
+    file_name = src_config["output"]["file_name_template"].format(**params)
+    return OUTPUT_DATA_DIR / "raw" / file_name
+
 SESSION_RUNS_DIR = PROJECT_DIR / "runs"
 
 LOG_LEVEL = "INFO"
