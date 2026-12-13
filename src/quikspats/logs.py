@@ -22,25 +22,31 @@ LOGGING_HOOKS = [log_tool_call_errors]
 # set up logging for both terminal and file output
 _CAPTURED_PACKAGES = ("strands", "quikspats") # packages whose messages we want to capture for logging
 
+def _attach_handler(handler: logging.Handler) -> None:
+    """Attach provided handler to all loggers in captured packages."""
+    for name in _CAPTURED_PACKAGES:
+        package_logger = logging.getLogger(name)
+        package_logger.setLevel(logging.DEBUG) # filtering done in handlers
+        package_logger.addHandler(handler)
+
 def _setup_file_logging(run_dir: Path) -> None:
     """Write Strands log records to run.log inside the run folder."""
     handler = logging.FileHandler(run_dir / "run.log", encoding="utf-8")
     handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s | %(message)s"))
     handler.setLevel(DEFAULT_FILE_LOG_LEVEL)
+    _attach_handler(handler)
 
-    for name in _CAPTURED_PACKAGES:
-        package_logger = logging.getLogger(name)
-        package_logger.setLevel(logging.DEBUG) # log everything to file, filter in handler
-        package_logger.addHandler(handler)
+def _setup_terminal_logging(terminal_output_lvl: str) -> None:
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter("%(levelname)s %(name)s | %(message)s"))
+    handler.setLevel(terminal_output_lvl)
+    _attach_handler(handler)
 
-def _setup_terminal_logging() -> None:
-    pass  # TODO: implement terminal logging with levels (quiet, tools, debug, trace)
-
-def setup_logging(run_dir: Path) -> None:
+def setup_logging(run_dir: Path, terminal_output_lvl: str) -> None:
     """
     Sets up 2 logging handlers:
     1. A file handler that writes to run.log in the run directory.
-    2. A terminal handler that writes to stdout (TO BE IMPLEMENTED).
+    2. A terminal handler that writes to stdout with the specified level.
     """
-    _setup_terminal_logging()
+    _setup_terminal_logging(terminal_output_lvl)
     _setup_file_logging(run_dir)

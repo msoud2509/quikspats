@@ -5,6 +5,7 @@ import argparse
 import os
 
 from strands import Agent
+from strands.handlers.callback_handler import PrintingCallbackHandler
 from strands.models.openai import Model, OpenAIModel
 from strands.tools.decorator import DecoratedFunctionTool
 
@@ -49,19 +50,21 @@ def _create_model(provider: str="openai", model_id: str="gpt-4o") -> Model:
 
 def _create_agent(
         model: Model, 
-        tools: list[DecoratedFunctionTool]
+        tools: list[DecoratedFunctionTool],
+        args: argparse.Namespace
     ) -> Agent:
     return Agent(
         model=model, 
         tools=tools, 
         system_prompt=SYSTEM_PROMPT,
-        hooks=LOGGING_HOOKS
+        hooks=LOGGING_HOOKS,
+        callback_handler=PrintingCallbackHandler() if args.debug else None
     )
 
-# def _build_parser() -> argparse.Namespace:
-#     args = argparse.ArgumentParser(description="Run the Quikspats data agent.")
-#     args.add_argument("-d", "--debug", action="store_true", help="show tool calls and debug logs")
-#     return args.parse_args()
+def _parse_args() -> argparse.Namespace:
+    args = argparse.ArgumentParser(description="Run the Quikspats data agent.")
+    args.add_argument("-d", "--debug", action="store_true", help="show tool calls and debug logs")
+    return args.parse_args()
 
 USER_PROMPT = """
 give me mlb games in 2025
@@ -70,9 +73,15 @@ give me mlb games in 2025
 if __name__ == "__main__":
     # args = _build_parser()
     run_ctx = create_run()
-    setup_logging(run_ctx.run_dir)
+    args = _parse_args()
+    setup_logging(run_ctx.run_dir, "DEBUG" if args.debug else "WARNING")
 
     model = _create_model()
     tools_lst = _fetch_tools()
-    agent = _create_agent(model, tools=tools_lst)
+    agent = _create_agent(model, tools=tools_lst, args=args)
     result = agent(USER_PROMPT)
+
+    if args.debug:
+        print()
+    else:
+        print(str(result).strip())

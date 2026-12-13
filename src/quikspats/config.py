@@ -9,7 +9,4 @@ SESSION_RUNS_DIR = PROJECT_DIR / "runs"
 
 
 ################ Logging Configuration #################
-TERMINAL_OUTPUT_LEVELS = ("quiet", "tools", "debug", "trace")
-DEFAULT_TERMINAL_OUTPUT_LEVEL = "quiet"
-
 DEFAULT_FILE_LOG_LEVEL = "DEBUG"
