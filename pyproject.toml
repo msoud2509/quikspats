@@ -16,3 +16,12 @@ dependencies = [
 
 [tool.uv.build-backend]
 module-name = "quikspats"
+
+[dependency-groups]
+dev = [
+    "pytest~=8.3",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
