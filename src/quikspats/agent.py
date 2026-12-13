@@ -1,15 +1,16 @@
 from dotenv import load_dotenv
 load_dotenv()
 
+import argparse
 import os
 
 from strands import Agent
 from strands.models.openai import Model, OpenAIModel
 from strands.tools.decorator import DecoratedFunctionTool
-from strands.session.file_session_manager import FileSessionManager
 
 import quikspats.tools as quikspats_tools
 from quikspats.session_runs import create_run
+from quikspats.logs import setup_logging, LOGGING_HOOKS
 
 SYSTEM_PROMPT = """
 You are a data retrieval agent that can fetch data from various sources based on the tools available to you.
@@ -48,23 +49,30 @@ def _create_model(provider: str="openai", model_id: str="gpt-4o") -> Model:
 
 def _create_agent(
         model: Model, 
-        tools: list[DecoratedFunctionTool],
-        session_mgr: FileSessionManager
+        tools: list[DecoratedFunctionTool]
     ) -> Agent:
     return Agent(
         model=model, 
         tools=tools, 
-        system_prompt=SYSTEM_PROMPT, 
-        session_manager=session_mgr
+        system_prompt=SYSTEM_PROMPT,
+        hooks=LOGGING_HOOKS
     )
+
+# def _build_parser() -> argparse.Namespace:
+#     args = argparse.ArgumentParser(description="Run the Quikspats data agent.")
+#     args.add_argument("-d", "--debug", action="store_true", help="show tool calls and debug logs")
+#     return args.parse_args()
 
 USER_PROMPT = """
 give me mlb games in 2025
 """
 
 if __name__ == "__main__":
+    # args = _build_parser()
     run_ctx = create_run()
+    setup_logging(run_ctx.run_dir)
+
     model = _create_model()
     tools_lst = _fetch_tools()
-    agent = _create_agent(model, tools=tools_lst, session_mgr=run_ctx.session_manager)
+    agent = _create_agent(model, tools=tools_lst)
     result = agent(USER_PROMPT)
