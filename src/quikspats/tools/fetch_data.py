@@ -5,7 +5,8 @@ from pathlib import Path
 
 from strands import tool
 
-from quikspats.config import find_data_source_config, OUTPUT_DATA_DIR
+from quikspats.config import OUTPUT_DATA_DIR
+from quikspats.data_sources import find_data_source_config
 
 def _validate_params(source_config: dict[str, Any], params: dict[str, Any]) -> None:
     required_params = source_config.get("parameters", {}).get("required", {})

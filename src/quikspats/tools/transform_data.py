@@ -3,7 +3,8 @@ import duckdb
 
 from strands import tool
 
-from quikspats.config import find_data_source_config, OUTPUT_DATA_DIR
+from quikspats.config import OUTPUT_DATA_DIR
+from quikspats.data_sources import find_data_source_config
 
 @tool
 def transform_data(source: str, sql_query: str, params: dict[str, Any] = {}) -> dict[str, Any]:
