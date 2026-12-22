@@ -20,8 +20,14 @@ module-name = "quikspats"
 [dependency-groups]
 dev = [
     "pytest~=9.2",
+    "pytest-cov~=7.1.0",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+addopts = ["-ra", "--import-mode=importlib"]
+strict = true
+
+[tool.coverage.report]
+fail_under = 85
+exclude_lines = ["if __name__ == \"__main__\":"]

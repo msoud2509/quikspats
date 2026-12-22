@@ -12,3 +12,12 @@ Run the agent application with the following command (modify `USER_PROMPT` in [`
 ```shell
 uv run python src/quikspats/agent.py
 ```
+
+### Run tests
+```shell
+# run tests
+uv run pytest
+
+# run tests and get test coverage report
+uv run pytest --cov=quikspats --cov-report=term-missing
+```
