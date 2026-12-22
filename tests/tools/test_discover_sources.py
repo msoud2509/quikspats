@@ -7,7 +7,7 @@ def test_discovers_sources(data_sources_dir):
     result = discover_data_sources()
     assert set(result) == {"sample"}
     entry = result["sample"]
-    assert entry["file_path"].endswith("nested/sample.yml")
+    assert set(entry) == {"description", "parameters"}
     assert entry["description"] == "Sample source."
     assert "season" in entry["parameters"]["required"]
 
