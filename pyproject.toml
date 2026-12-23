@@ -21,6 +21,7 @@ module-name = "quikspats"
 dev = [
     "pytest~=9.2",
     "pytest-cov~=7.1.0",
+    "ruff~=0.17.8",
 ]
 
 [tool.pytest.ini_options]
@@ -31,3 +32,15 @@ strict = true
 [tool.coverage.report]
 fail_under = 85
 exclude_also = ["if __name__ == \"__main__\":"]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "E", "W", # pycodestyle (includes whitespace errors)
+    "F",      # unused imports and undefined names
+    "I",      # import sorting
+    "B",      # common bugs, e.g. mutable default args
+    "UP",     # modern python usage
+]

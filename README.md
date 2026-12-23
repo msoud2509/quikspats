@@ -13,11 +13,26 @@ Run the agent application with the following command (modify `USER_PROMPT` in [`
 uv run python src/quikspats/agent.py
 ```
 
-### Run tests
+## Run tests
+### Unit Tests
 ```shell
 # run tests
 uv run pytest
 
 # run tests and get test coverage report
 uv run pytest --cov=quikspats --cov-report=term-missing
+```
+
+### End2End Testing
+###### *to be implemented*
+
+### Linting & Formatting
+To check for errors/warnings (make no edits):
+```shell
+uv run ruff check && uv run ruff format --check
+```
+
+To make lint/formatting edits (note that this may not fix all issues, may need to edit some manually)
+```shell
+uv run ruff check --fix && uv run ruff format
 ```
