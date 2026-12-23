@@ -30,4 +30,4 @@ strict = true
 
 [tool.coverage.report]
 fail_under = 85
-exclude_lines = ["if __name__ == \"__main__\":"]
+exclude_also = ["if __name__ == \"__main__\":"]
