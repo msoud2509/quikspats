@@ -71,7 +71,6 @@ give me mlb games in 2025
 """
 
 if __name__ == "__main__":
-    # args = _build_parser()
     run_ctx = create_run()
     args = _parse_args()
     setup_logging(run_ctx.run_dir, "DEBUG" if args.debug else "WARNING")
