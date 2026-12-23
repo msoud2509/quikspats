@@ -1,38 +1,54 @@
-import json
-
+import duckdb
 import pytest
-import yaml
 
 from quikspats.tools.transform_data import transform_data
 
 QUERY = "SELECT UNNEST(items).id AS id FROM raw"
 
-
-def _write_raw(output_dir, name="sample_2023"):
-    raw = output_dir / "raw"
-    raw.mkdir(parents=True)
-    (raw / f"{name}.json").write_text(json.dumps({"items": [{"id": 1}, {"id": 2}]}))
+pytestmark = pytest.mark.usefixtures("data_sources_dir")
 
 
-def test_transform_writes_csv(data_sources_dir, output_dir):
-    _write_raw(output_dir)
-    result = transform_data("sample", QUERY, {"season": 2023})
+@pytest.mark.usefixtures("raw_json_file")
+def test_transform_writes_csv(output_dir, sample_params):
+    result = transform_data("sample", QUERY, sample_params)
 
     out = output_dir / "transformed" / "sample_2023.csv"
     assert result["output_path"] == str(out)
-    assert out.read_text().split() == ["id", "1", "2"]
+    assert out.read_text().splitlines() == ["id", "1", "2"]
 
 
-def test_transform_unsupported_output(data_sources_dir, output_dir):
-    p = data_sources_dir / "nested" / "sample.yml"
-    cfg = yaml.safe_load(p.read_text())
-    cfg["output"]["transformed_output_type"] = "parquet"
-    p.write_text(yaml.safe_dump(cfg))
-    with pytest.raises(ValueError, match="Unsupported"):
-        transform_data("sample", QUERY, {"season": 2023})
+@pytest.mark.xfail(reason="rows_written counts rows in `raw`, not rows written to the CSV")
+@pytest.mark.usefixtures("raw_json_file")
+def test_transform_reports_rows_written(sample_params):
+    assert transform_data("sample", QUERY, sample_params)["rows_written"] == 2
 
 
-def test_transform_bad_sql(data_sources_dir, output_dir):
-    _write_raw(output_dir)
-    with pytest.raises(Exception):
-        transform_data("sample", "SELECT nope FROM raw", {"season": 2023})
+def test_transform_without_params_and_quoted_path(output_dir, raw_json_file, write_config, sample_config):
+    sample_config["output"]["file_name_template"] = "o'brien"
+    write_config(sample_config)
+    raw_json_file.rename(raw_json_file.with_name("o'brien.json"))
+
+    transform_data("sample", QUERY)
+
+    out = output_dir / "transformed" / "o'brien.csv"
+    assert out.read_text().splitlines() == ["id", "1", "2"]
+
+
+@pytest.mark.usefixtures("output_dir")
+def test_transform_unsupported_output(write_config, sample_config, sample_params):
+    sample_config["output"]["transformed_output_type"] = "parquet"
+    write_config(sample_config)
+    with pytest.raises(ValueError, match="Unsupported output format.*parquet"):
+        transform_data("sample", QUERY, sample_params)
+
+
+@pytest.mark.usefixtures("raw_json_file")
+def test_transform_bad_sql(sample_params):
+    with pytest.raises(duckdb.BinderException):
+        transform_data("sample", "SELECT nope FROM raw", sample_params)
+
+
+@pytest.mark.usefixtures("output_dir")
+def test_transform_missing_raw_file(sample_params):
+    with pytest.raises(duckdb.IOException):
+        transform_data("sample", QUERY, sample_params)
