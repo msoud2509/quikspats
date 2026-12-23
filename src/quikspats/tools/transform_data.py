@@ -1,13 +1,12 @@
 from typing import Any
-import duckdb
 
+import duckdb
 from strands import tool
 
-from quikspats.config import OUTPUT_DATA_DIR
-from quikspats.data_sources import find_data_source_config
+from quikspats.data_sources import find_data_source_config, get_output_path
 
 @tool
-def transform_data(source: str, sql_query: str, params: dict[str, Any] = {}) -> dict[str, Any]:
+def transform_data(source: str, sql_query: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
     """
     Transforms data in a JSON file using a provided SQL query.
 
@@ -24,22 +23,23 @@ def transform_data(source: str, sql_query: str, params: dict[str, Any] = {}) -> 
     Returns:
         A dictionary with the output path and number of rows written to the transformed CSV file.
     """
+    params = params or {}
     src_config = find_data_source_config(source)
-    raw_file_name = src_config["output"].get("file_name_template", source).format(**params)
-    raw_file_format = src_config["output"]["raw_output_type"].lower()
-
-    raw_file_path = OUTPUT_DATA_DIR / "raw" / f"{raw_file_name}.{raw_file_format}"
+    raw_file_path = get_output_path(source, src_config, params, "raw")
 
     output_format = src_config["output"]["transformed_output_type"].lower()
     if output_format != "csv":
         raise ValueError(f"Unsupported output format (only CSV currently supported): {output_format}")
     
-    output_path = OUTPUT_DATA_DIR / "transformed" / f"{raw_file_name}.{output_format}"
+    output_path = get_output_path(source, src_config, params, "transformed")
     output_path.parent.mkdir(parents=True, exist_ok=True)  # create parent dirs if don't already exist
 
+    # a trailing semicolon is a syntax error inside COPY (...)
+    sql_query = sql_query.strip().rstrip(";")
+
     with duckdb.connect() as conn:
-        conn.execute(f"CREATE VIEW raw AS SELECT * FROM read_json_auto('{raw_file_path}')")
-        conn.execute(f"COPY ({sql_query}) TO '{output_path}' (FORMAT CSV, HEADER TRUE)")
+        conn.read_json(str(raw_file_path)).create_view("raw")
+        conn.execute(f"COPY ({sql_query}) TO ? (FORMAT CSV, HEADER TRUE)", [str(output_path)])
         row_count = conn.execute("SELECT COUNT(*) FROM raw").fetchone()[0]
 
     return {

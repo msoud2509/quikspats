@@ -1,6 +1,6 @@
 from typing import Any
-import yaml
 
+import yaml
 from strands import tool
 
 from quikspats.config import DATA_SOURCES_DIR
@@ -25,15 +25,16 @@ def discover_data_sources() -> dict[str, dict[str, Any]]:
     for fp in files:
         try:
             with fp.open("r", encoding="utf-8") as f:
-                data: dict[str, Any] = yaml.safe_load(f)
-                sources[fp.stem] = {
-                    "description": data.get("description", "No description provided."),
-                    "parameters": data.get("parameters", {})
-                }
+                data = yaml.safe_load(f)
         except (OSError, yaml.YAMLError) as e:
             raise RuntimeError(f"Unable to read source configuration {fp}") from e
-        except Exception as e:
-            raise RuntimeError(f"Unexpected error while processing {fp}: {e}") from e
+
+        if not isinstance(data, dict):
+            raise TypeError(f"Source configuration {fp} is not a valid dictionary.")
+
+        sources[fp.stem] = {
+            "description": data.get("description", "No description provided."),
+            "parameters": data.get("parameters", {}),
+        }
 
     return sources
-    
