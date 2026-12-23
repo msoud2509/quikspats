@@ -34,8 +34,8 @@ def transform_data(source: str, sql_query: str, params: dict[str, Any] | None = 
     output_path = get_output_path(source, src_config, params, "transformed")
     output_path.parent.mkdir(parents=True, exist_ok=True)  # create parent dirs if don't already exist
 
-    # a trailing semicolon is a syntax error inside COPY (...)
-    sql_query = sql_query.strip().rstrip(";")
+    # trailing semicolons/whitespace are a syntax error inside COPY (...)
+    sql_query = sql_query.rstrip("; \n\t\r")
 
     with duckdb.connect() as conn:
         conn.read_json(str(raw_file_path)).create_view("raw")
