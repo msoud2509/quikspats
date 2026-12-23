@@ -17,7 +17,19 @@ def test_transform_writes_csv(output_dir, sample_params):
     assert out.read_text().splitlines() == ["id", "1", "2"]
 
 
-@pytest.mark.xfail(reason="rows_written counts rows in `raw`, not rows written to the CSV")
+@pytest.mark.usefixtures("raw_json_file")
+@pytest.mark.parametrize("suffix", [";", ";;", " ; \n\t;\r\n"], ids=["single", "multiple", "mixed-whitespace"])
+def test_transform_strips_trailing_semicolons(output_dir, sample_params, suffix):
+    transform_data("sample", QUERY + suffix, sample_params)
+
+    out = output_dir / "transformed" / "sample_2023.csv"
+    assert out.read_text().splitlines() == ["id", "1", "2"]
+
+
+@pytest.mark.xfail(
+    raises=AssertionError,
+    reason="rows_written counts rows in `raw`, not rows written to the CSV",
+)
 @pytest.mark.usefixtures("raw_json_file")
 def test_transform_reports_rows_written(sample_params):
     assert transform_data("sample", QUERY, sample_params)["rows_written"] == 2

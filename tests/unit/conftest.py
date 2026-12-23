@@ -70,11 +70,9 @@ def write_config(data_sources_dir: Path) -> WriteConfig:
 
 @pytest.fixture
 def output_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Temp data output dir patched into every module that writes data."""
+    """Temp data output dir patched into get_output_path's module."""
     d = tmp_path / "data"
-    for mod in ("quikspats.tools.fetch_data", "quikspats.tools.transform_data"):
-        # import_module (not string paths): the tools package shadows module names
-        monkeypatch.setattr(importlib.import_module(mod), "OUTPUT_DATA_DIR", d)
+    monkeypatch.setattr("quikspats.data_sources.OUTPUT_DATA_DIR", d)
     return d
 
 

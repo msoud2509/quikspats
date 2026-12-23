@@ -46,5 +46,5 @@ def test_invalid_yaml_raises(data_sources_dir):
 @pytest.mark.parametrize("content", ["- 1\n- 2\n", ""], ids=["list", "empty"])
 def test_non_dict_yaml_raises(data_sources_dir, content):
     (data_sources_dir / "notdict.yml").write_text(content)
-    with pytest.raises(ValueError, match="notdict.yml is not a valid dictionary"):
+    with pytest.raises(TypeError, match="notdict.yml is not a valid dictionary"):
         discover_data_sources()

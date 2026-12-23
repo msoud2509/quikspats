@@ -39,6 +39,12 @@ def test_validate_params_missing(sample_config):
         fd._validate_params(sample_config, {})
 
 
+def test_validate_params_lists_missing_sorted(sample_config):
+    sample_config["parameters"]["required"] = {"season": {}, "date": {}, "league": {}}
+    with pytest.raises(ValueError, match="Missing required parameters: date, league, season"):
+        fd._validate_params(sample_config, {})
+
+
 def test_validate_params_no_parameters_section(sample_config):
     del sample_config["parameters"]
     fd._validate_params(sample_config, {})
@@ -83,17 +89,11 @@ def test_submit_request_connection_error(mock_request):
 # --- _write_to_json_file ------------------------------------------------------
 
 
-@pytest.mark.parametrize("file_name", ["out", "out.json"])
-def test_write_to_json_file(output_dir, file_name):
-    p = fd._write_to_json_file(file_name, {"a": 1})
-    assert p == output_dir / "raw" / "out.json"
-    assert json.loads(p.read_text()) == {"a": 1}
-
-
-def test_write_to_json_file_overwrites(output_dir):
-    fd._write_to_json_file("out", {"a": 1})
-    p = fd._write_to_json_file("out", {"b": 2})
-    assert json.loads(p.read_text()) == {"b": 2}
+def test_write_to_json_file_creates_parents_and_overwrites(tmp_path):
+    path = tmp_path / "new" / "dir" / "out.json"
+    for data in ({"a": 1}, {"b": 2}):
+        fd._write_to_json_file(path, data)
+        assert json.loads(path.read_text()) == data
 
 
 # --- fetch_data ---------------------------------------------------------------
@@ -103,7 +103,7 @@ def test_write_to_json_file_overwrites(output_dir):
 def test_fetch_data_end_to_end(output_dir, fake_submit, sample_params):
     path = fetch_data("sample", sample_params)
 
-    fake_submit.assert_called_once_with(url="https://example.com/api?season=2023")
+    fake_submit.assert_called_once_with(url="https://example.com/api?season=2023", method="GET")
     assert path == output_dir / "raw" / "sample_2023.json"
     assert json.loads(path.read_text()) == {"data": [1]}
 
@@ -122,7 +122,24 @@ def test_fetch_data_without_params(output_dir, fake_submit, write_config, sample
     write_config(sample_config)
 
     assert fetch_data("sample") == output_dir / "raw" / "sample.json"
-    fake_submit.assert_called_once_with(url="https://example.com/api")
+    fake_submit.assert_called_once_with(url="https://example.com/api", method="GET")
+
+
+@pytest.mark.usefixtures("output_dir")
+@pytest.mark.parametrize(
+    ("source_override", "expected"),
+    [({"method": "POST"}, "POST"), ({}, "GET")],
+    ids=["configured", "default"],
+)
+def test_fetch_data_request_method(
+    fake_submit, write_config, sample_config, sample_params, source_override, expected
+):
+    del sample_config["source"]["method"]
+    sample_config["source"] |= source_override
+    write_config(sample_config)
+
+    fetch_data("sample", sample_params)
+    assert fake_submit.call_args.kwargs["method"] == expected
 
 
 @pytest.mark.usefixtures("output_dir", "fake_submit")
