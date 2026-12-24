@@ -24,7 +24,13 @@ uv run pytest --cov=quikspats --cov-report=term-missing
 ```
 
 ### End-to-End Testing
-*to be implemented*
+E2E tests run the real agent against a real LLM and assert on which tools it calls
+and its final output (only the data-source HTTP request is stubbed). They are
+excluded from the default `pytest` run, need `OPENAI_API_KEY` (set in `.env`), and
+are skipped if it's missing. Optionally set `E2E_MODEL` to override the model.
+```shell
+uv run pytest -m e2e
+```
 
 ## Linting & Formatting
 To check for errors/warnings (make no edits):

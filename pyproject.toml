@@ -26,7 +26,8 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["-ra", "--import-mode=importlib"]
+addopts = ["-ra", "--import-mode=importlib", "-m", "not e2e"]
+markers = ["e2e: full agent runs against a real LLM (requires OPENAI_API_KEY)"]
 strict = true
 
 [tool.coverage.report]
