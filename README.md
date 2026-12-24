@@ -23,10 +23,10 @@ uv run pytest
 uv run pytest --cov=quikspats --cov-report=term-missing
 ```
 
-### End2End Testing
+### End-to-End Testing
 *to be implemented*
 
-### Linting & Formatting
+## Linting & Formatting
 To check for errors/warnings (make no edits):
 ```shell
 uv run ruff check && uv run ruff format --check
