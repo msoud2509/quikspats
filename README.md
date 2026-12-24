@@ -24,7 +24,7 @@ uv run pytest --cov=quikspats --cov-report=term-missing
 ```
 
 ### End2End Testing
-###### *to be implemented*
+*to be implemented*
 
 ### Linting & Formatting
 To check for errors/warnings (make no edits):
