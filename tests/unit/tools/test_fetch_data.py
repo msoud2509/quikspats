@@ -41,7 +41,9 @@ def test_validate_params_missing(sample_config):
 
 def test_validate_params_lists_missing_sorted(sample_config):
     sample_config["parameters"]["required"] = {"season": {}, "date": {}, "league": {}}
-    with pytest.raises(ValueError, match="Missing required parameters: date, league, season"):
+    with pytest.raises(
+        ValueError, match="Missing required parameters: date, league, season"
+    ):
         fd._validate_params(sample_config, {})
 
 
@@ -62,7 +64,9 @@ def test_submit_request_returns_json(mock_request):
 
 def test_submit_request_has_default_timeout(mock_request):
     fd._submit_request("http://x")
-    mock_request.assert_called_once_with("GET", "http://x", timeout=fd.DEFAULT_REQUEST_TIMEOUT_SECONDS)
+    mock_request.assert_called_once_with(
+        "GET", "http://x", timeout=fd.DEFAULT_REQUEST_TIMEOUT_SECONDS
+    )
 
 
 @pytest.mark.parametrize(
@@ -103,7 +107,9 @@ def test_write_to_json_file_creates_parents_and_overwrites(tmp_path):
 def test_fetch_data_end_to_end(output_dir, fake_submit, sample_params):
     path = fetch_data("sample", sample_params)
 
-    fake_submit.assert_called_once_with(url="https://example.com/api?season=2023", method="GET")
+    fake_submit.assert_called_once_with(
+        url="https://example.com/api?season=2023", method="GET"
+    )
     assert path == output_dir / "raw" / "sample_2023.json"
     assert json.loads(path.read_text()) == {"data": [1]}
 
@@ -115,7 +121,9 @@ def test_fetch_data_missing_params(fake_submit):
     fake_submit.assert_not_called()
 
 
-def test_fetch_data_without_params(output_dir, fake_submit, write_config, sample_config):
+def test_fetch_data_without_params(
+    output_dir, fake_submit, write_config, sample_config
+):
     del sample_config["parameters"]
     sample_config["source"]["url_template"] = "https://example.com/api"
     sample_config["output"]["file_name_template"] = "sample"

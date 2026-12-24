@@ -18,7 +18,11 @@ def test_transform_writes_csv(output_dir, sample_params):
 
 
 @pytest.mark.usefixtures("raw_json_file")
-@pytest.mark.parametrize("suffix", [";", ";;", " ; \n\t;\r\n"], ids=["single", "multiple", "mixed-whitespace"])
+@pytest.mark.parametrize(
+    "suffix",
+    [";", ";;", " ; \n\t;\r\n"],
+    ids=["single", "multiple", "mixed-whitespace"],
+)
 def test_transform_strips_trailing_semicolons(output_dir, sample_params, suffix):
     transform_data("sample", QUERY + suffix, sample_params)
 
@@ -35,7 +39,9 @@ def test_transform_reports_rows_written(sample_params):
     assert transform_data("sample", QUERY, sample_params)["rows_written"] == 2
 
 
-def test_transform_without_params_and_quoted_path(output_dir, raw_json_file, write_config, sample_config):
+def test_transform_without_params_and_quoted_path(
+    output_dir, raw_json_file, write_config, sample_config
+):
     sample_config["output"]["file_name_template"] = "o'brien"
     write_config(sample_config)
     raw_json_file.rename(raw_json_file.with_name("o'brien.json"))

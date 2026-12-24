@@ -5,6 +5,7 @@ from strands import tool
 
 from quikspats.config import DATA_SOURCES_DIR
 
+
 @tool
 def discover_data_sources() -> dict[str, dict[str, Any]]:
     """

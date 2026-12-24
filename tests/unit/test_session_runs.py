@@ -31,11 +31,19 @@ def test_create_run_makes_unique_dirs(runs_dir):
 
 def test_create_run_retries_on_collision(runs_dir, monkeypatch):
     fixed_now = datetime(2026, 1, 2, 3, 4, 5)
-    monkeypatch.setattr(session_runs, "datetime", SimpleNamespace(now=lambda: fixed_now))
+    monkeypatch.setattr(
+        session_runs, "datetime", SimpleNamespace(now=lambda: fixed_now)
+    )
     # patch the module reference (not uuid.uuid4 itself) so other code isn't affected
-    uuids = iter([uuid.UUID("aaaaaa00-0000-0000-0000-000000000000"),
-                  uuid.UUID("bbbbbb00-0000-0000-0000-000000000000")])
-    monkeypatch.setattr(session_runs, "uuid", SimpleNamespace(uuid4=lambda: next(uuids)))
+    uuids = iter(
+        [
+            uuid.UUID("aaaaaa00-0000-0000-0000-000000000000"),
+            uuid.UUID("bbbbbb00-0000-0000-0000-000000000000"),
+        ]
+    )
+    monkeypatch.setattr(
+        session_runs, "uuid", SimpleNamespace(uuid4=lambda: next(uuids))
+    )
     (runs_dir / "2026-01-02_03-04-05_aaaaaa").mkdir(parents=True)
 
     run = session_runs.create_run()
