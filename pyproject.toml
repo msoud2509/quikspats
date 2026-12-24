@@ -44,3 +44,7 @@ select = [
     "B",      # common bugs, e.g. mutable default args
     "UP",     # modern python usage
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"src/quikspats/agent.py" = ["E402"]   # load_dotenv() must run before imports
+"src/quikspats/prompts.py" = ["E501"] # long prompt text

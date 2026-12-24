@@ -7,7 +7,9 @@ import pytest
 from quikspats import logs
 
 
-def _event(status: str = "error", text: str = "boom", exc: Exception | None = None) -> SimpleNamespace:
+def _event(
+    status: str = "error", text: str = "boom", exc: Exception | None = None
+) -> SimpleNamespace:
     """Minimal stand-in for strands' AfterToolCallEvent."""
     return SimpleNamespace(
         result={"status": status, "content": [{"text": text}]},
@@ -18,7 +20,10 @@ def _event(status: str = "error", text: str = "boom", exc: Exception | None = No
 
 @pytest.fixture
 def clean_loggers():
-    """Restore handlers/levels of captured package loggers, closing any handlers a test added."""
+    """
+    Restore handlers/levels of captured package loggers,
+     closing any handlers a test added.
+    """
     loggers = [logging.getLogger(name) for name in logs._CAPTURED_PACKAGES]
     saved = [(lg, list(lg.handlers), lg.level) for lg in loggers]
     yield loggers

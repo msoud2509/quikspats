@@ -43,7 +43,10 @@ def sample_params() -> dict[str, Any]:
 
 @pytest.fixture
 def data_sources_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Temp data_sources dir containing nested/sample.yml, patched into every module that uses it."""
+    """
+    Temp data_sources dir containing nested/sample.yml,
+    patched into every module that uses it.
+    """
     d = tmp_path / "data_sources"
     (d / "nested").mkdir(parents=True)
     (d / "nested" / "sample.yml").write_text(yaml.safe_dump(SAMPLE_CONFIG))
@@ -58,7 +61,10 @@ def data_sources_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 @pytest.fixture
 def write_config(data_sources_dir: Path) -> WriteConfig:
-    """Write (or overwrite) a source config, named after its `name` key, into data_sources_dir."""
+    """
+    Write (or overwrite) a source config, named after its `name` key,
+     into data_sources_dir.
+    """
 
     def _write(config: dict[str, Any]) -> Path:
         path = data_sources_dir / "nested" / f"{config['name']}.yml"

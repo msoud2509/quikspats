@@ -29,10 +29,12 @@ uv run pytest --cov=quikspats --cov-report=term-missing
 ## Linting & Formatting
 To check for errors/warnings (make no edits):
 ```shell
-uv run ruff check && uv run ruff format --check
+uv run ruff check
+uv run ruff format --check
 ```
 
 To make lint/formatting edits (note that this may not fix all issues, may need to edit some manually)
 ```shell
-uv run ruff check --fix && uv run ruff format
+uv run ruff format
+uv run ruff check --fix
 ```
