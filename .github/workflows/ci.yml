@@ -3,7 +3,14 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: &ignored-paths
+      - "**/*.md"
+      - ".env.example"
+      - ".gitignore"
+      - ".github/workflows/claude.yml"
+      - "data_sources/**"
   pull_request:
+    paths-ignore: *ignored-paths
 
 permissions:
   contents: read
