@@ -47,9 +47,9 @@ def transform_data(
 
     with duckdb.connect() as conn:
         conn.read_json(str(raw_file_path)).create_view("raw")
-        conn.execute(
+        # COPY returns the number of rows written after the query's transformations.
+        row_count = conn.execute(
             f"COPY ({sql_query}) TO ? (FORMAT CSV, HEADER TRUE)", [str(output_path)]
-        )
-        row_count = conn.execute("SELECT COUNT(*) FROM raw").fetchone()[0]
+        ).fetchone()[0]
 
     return {"output_path": str(output_path), "rows_written": row_count}
