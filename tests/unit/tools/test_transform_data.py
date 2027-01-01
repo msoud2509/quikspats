@@ -1,3 +1,5 @@
+import csv
+
 import duckdb
 import pytest
 
@@ -30,13 +32,17 @@ def test_transform_strips_trailing_semicolons(output_dir, sample_params, suffix)
     assert out.read_text().splitlines() == ["id", "1", "2"]
 
 
-@pytest.mark.xfail(
-    raises=AssertionError,
-    reason="rows_written counts rows in `raw`, not rows written to the CSV",
-)
 @pytest.mark.usefixtures("raw_json_file")
-def test_transform_reports_rows_written(sample_params):
-    assert transform_data("sample", QUERY, sample_params)["rows_written"] == 2
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [(QUERY, 2), ("SELECT * FROM raw WHERE FALSE", 0)],
+    ids=["expanded", "filtered-out"],
+)
+def test_transform_reports_rows_written(sample_params, query, expected):
+    result = transform_data("sample", query, sample_params)
+
+    with open(result["output_path"], newline="") as out:
+        assert result["rows_written"] == len(list(csv.DictReader(out))) == expected
 
 
 def test_transform_without_params_and_quoted_path(
